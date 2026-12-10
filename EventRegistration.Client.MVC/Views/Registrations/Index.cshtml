@@ -1,0 +1,118 @@
+﻿@using EventRegistration.Client.MVC.Models
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model List<RegistrationDto>
+
+@{
+    ViewData["Title"] = "Registrations";
+    var attendees = (List<AttendeeDto>)ViewBag.Attendees;
+    var events = (List<EventDto>)ViewBag.Events;
+}
+
+<h1>Event Registrations</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (ViewData["ApiError"] != null)
+{
+    <div class="alert alert-danger">@ViewData["ApiError"]</div>
+}
+
+<h2 class="h4">Register an attendee</h2>
+
+<form asp-controller="Registrations" asp-action="Create"
+      method="post" class="mb-4">
+
+    <label class="form-label">Attendee</label>
+    @Html.DropDownList(
+            "AttendeeId",
+            new SelectList(attendees, "AttendeeId", "Name"),
+            "Choose an attendee",
+            new { @class = "form-select mb-2", required = "required" })
+
+    <label class="form-label">Event</label>
+    @Html.DropDownList(
+            "EventId",
+            new SelectList(events, "EventId", "Title"),
+            "Choose an event",
+            new { @class = "form-select mb-2", required = "required" })
+
+    <button type="submit" class="btn btn-success">Register</button>
+</form>
+
+<h2 class="h4">Find registrations</h2>
+
+<form asp-controller="Registrations" asp-action="Index"
+      method="get" class="mb-4">
+
+    <label class="form-label">Attendee</label>
+    @Html.DropDownList(
+            "attendeeId",
+            new SelectList(attendees, "AttendeeId", "Name"),
+            "All attendees",
+            new { @class = "form-select mb-2" })
+
+    <label class="form-label">Event</label>
+    @Html.DropDownList(
+            "eventId",
+            new SelectList(events, "EventId", "Title"),
+            "All events",
+            new { @class = "form-select mb-2" })
+
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a asp-action="Index" class="btn btn-secondary">Clear</a>
+</form>
+
+@if (Model.Count == 0 && ViewData["ApiError"] == null)
+{
+    <p>No registrations found.</p>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Attendee</th>
+            <th>Event</th>
+            <th>Registered at (UTC)</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var registration in Model)
+        {
+            var attendeeName = attendees.FirstOrDefault(
+            a => a.AttendeeId == registration.AttendeeId)?.Name;
+
+            var eventTitle = events.FirstOrDefault(
+            e => e.EventId == registration.EventId)?.Title;
+
+            <tr>
+                <td>@(attendeeName ?? registration.AttendeeId.ToString())</td>
+                <td>@(eventTitle ?? registration.EventId.ToString())</td>
+                <td>
+                    @registration.RegistrationDate.ToString("yyyy-MM-dd HH:mm")
+                </td>
+                <td>
+                    <form asp-controller="Registrations"
+                          asp-action="Delete" method="post"
+                          onsubmit="return confirm('Cancel this registration?');">
+                        <input type="hidden" name="attendeeId"
+                               value="@registration.AttendeeId" />
+                        <input type="hidden" name="eventId"
+                               value="@registration.EventId" />
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            Cancel Registration
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

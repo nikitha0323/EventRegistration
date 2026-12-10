@@ -1,0 +1,75 @@
+﻿@model EventRegistration.Client.MVC.Models.SettingsViewModel
+
+@{
+    ViewData["Title"] = "Event Types and Settings";
+}
+
+<h1>Event Types and Settings</h1>
+
+@if (ViewData["Message"] != null)
+{
+    <div class="alert alert-warning">@ViewData["Message"]</div>
+}
+
+<h2 class="h4">Event types</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>ID</th><th>Name</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var type in Model.EventTypes)
+        {
+            <tr>
+                <td>@type.EventTypeId</td>
+                <td>@type.Name</td>
+                <td>
+                    <a asp-action="Index"
+                       asp-route-eventTypeId="@type.EventTypeId">
+                        View single record
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.SelectedType != null)
+{
+    <div class="alert alert-info">
+        Selected type: @Model.SelectedType.EventTypeId —
+        @Model.SelectedType.Name
+    </div>
+}
+
+<h2 class="h4">Application settings</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>ID</th><th>Setting</th><th>Value</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var setting in Model.Configurations)
+        {
+            <tr>
+                <td>@setting.AppConfigurationId</td>
+                <td>@setting.SettingName</td>
+                <td>@setting.SettingValue</td>
+                <td>
+                    <a asp-action="Index"
+                       asp-route-configurationId="@setting.AppConfigurationId">
+                        View single record
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.SelectedConfiguration != null)
+{
+    <div class="alert alert-info">
+        @Model.SelectedConfiguration.SettingName:
+        @Model.SelectedConfiguration.SettingValue
+    </div>
+}

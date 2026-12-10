@@ -1,0 +1,115 @@
+﻿@model List<EventRegistration.Client.MVC.Models.VenueDto>
+
+@{
+    ViewData["Title"] = "Venues";
+}
+
+<h1>Venue Management</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (ViewData["ApiError"] != null)
+{
+    <div class="alert alert-danger">@ViewData["ApiError"]</div>
+}
+
+<h2 class="h4">Add a venue</h2>
+
+<form asp-controller="Venues" asp-action="Save"
+      method="post" class="mb-4">
+    <input type="hidden" name="venueId" value="0" />
+
+    <div class="mb-2">
+        <label for="newName" class="form-label">Name</label>
+        <input id="newName" name="Name"
+               class="form-control" required />
+    </div>
+
+    <div class="mb-2">
+        <label for="newAddress" class="form-label">Address</label>
+        <input id="newAddress" name="Address"
+               class="form-control" required />
+    </div>
+
+    <button class="btn btn-success" type="submit">
+        Add Venue
+    </button>
+</form>
+
+<h2 class="h4">Find venues</h2>
+
+<form asp-controller="Venues" asp-action="Index"
+      method="get" class="mb-3">
+    <div class="input-group">
+        <input name="search"
+               value="@ViewData["Search"]"
+               class="form-control"
+               placeholder="Search name or address" />
+
+        <button class="btn btn-primary" type="submit">
+            Search
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">Clear</a>
+    </div>
+</form>
+
+@if (Model.Count == 0 && ViewData["ApiError"] == null)
+{
+    <p>No venues found.</p>
+}
+
+@foreach (var venue in Model)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <form asp-controller="Venues" asp-action="Save"
+                  method="post">
+                <input type="hidden"
+                       name="venueId"
+                       value="@venue.VenueId" />
+
+                <p><strong>Venue ID: @venue.VenueId</strong></p>
+
+                <label for="name-@venue.VenueId"
+                       class="form-label">Name</label>
+                <input id="name-@venue.VenueId"
+                       name="Name"
+                       value="@venue.Name"
+                       class="form-control mb-2"
+                       required />
+
+                <label for="address-@venue.VenueId"
+                       class="form-label">Address</label>
+                <input id="address-@venue.VenueId"
+                       name="Address"
+                       value="@venue.Address"
+                       class="form-control mb-2"
+                       required />
+
+                <button class="btn btn-primary" type="submit">
+                    Save Changes
+                </button>
+            </form>
+
+            <form asp-controller="Venues" asp-action="Delete"
+                  method="post" class="mt-2"
+                  onsubmit="return confirm('Delete this venue?');">
+                <input type="hidden" name="id"
+                       value="@venue.VenueId" />
+
+                <button class="btn btn-danger" type="submit">
+                    Delete
+                </button>
+            </form>
+        </div>
+    </div>
+}

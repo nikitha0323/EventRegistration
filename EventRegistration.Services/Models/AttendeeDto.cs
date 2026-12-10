@@ -1,0 +1,18 @@
+﻿namespace EventRegistration.Services.Models
+{
+    public class AttendeeDto
+    {
+        public int AttendeeId { get; set; }
+
+        public string Name { get; set; } = string.Empty;
+
+        public string Email { get; set; } = string.Empty;
+    }
+
+    public class AttendeeRequest
+    {
+        public string Name { get; set; } = string.Empty;
+
+        public string Email { get; set; } = string.Empty;
+    }
+}

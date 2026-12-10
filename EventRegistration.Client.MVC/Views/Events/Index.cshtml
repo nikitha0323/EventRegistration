@@ -1,0 +1,141 @@
+﻿@using EventRegistration.Client.MVC.Models
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model List<EventDto>
+
+@{
+    ViewData["Title"] = "Events";
+    var types = (List<EventTypeDto>)ViewBag.EventTypes;
+    var venues = (List<VenueDto>)ViewBag.Venues;
+}
+
+<h1>Event Management</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (ViewData["ApiError"] != null)
+{
+    <div class="alert alert-danger">@ViewData["ApiError"]</div>
+}
+
+<h2 class="h4">Add an event</h2>
+
+<form asp-controller="Events" asp-action="Save"
+      method="post" class="mb-4">
+    <input type="hidden" name="eventId" value="0" />
+
+    <label class="form-label">
+        Title
+        <input name="Title" class="form-control" required />
+    </label>
+
+    <div class="mb-2">
+        <label class="form-label">
+            Description
+            <textarea name="Description"
+                      class="form-control" required></textarea>
+        </label>
+    </div>
+
+    <div class="mb-2">
+        <label class="form-label">
+            Date and time
+            <input name="Date" type="datetime-local"
+                   class="form-control" required />
+        </label>
+    </div>
+
+    <label class="form-label">Event type</label>
+    @Html.DropDownList(
+            "EventTypeId",
+            new SelectList(types, "EventTypeId", "Name"),
+            "Choose an event type",
+            new { @class = "form-select mb-2", required = "required" })
+
+    <label class="form-label">Venue</label>
+    @Html.DropDownList(
+            "VenueId",
+            new SelectList(venues, "VenueId", "Name"),
+            "Choose a venue",
+            new { @class = "form-select mb-2", required = "required" })
+
+    <button type="submit" class="btn btn-success">Add Event</button>
+</form>
+
+<h2 class="h4">Find events</h2>
+
+<form asp-controller="Events" asp-action="Index"
+      method="get" class="mb-3">
+    <div class="input-group">
+        <input name="search" value="@ViewData["Search"]"
+               class="form-control"
+               placeholder="Search title or description" />
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a asp-action="Index" class="btn btn-secondary">Clear</a>
+    </div>
+</form>
+
+@if (Model.Count == 0 && ViewData["ApiError"] == null)
+{
+    <p>No events found.</p>
+}
+
+@foreach (var item in Model)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <p><strong>Event ID: @item.EventId</strong></p>
+
+            <form asp-controller="Events" asp-action="Save" method="post">
+                <input type="hidden" name="eventId"
+                       value="@item.EventId" />
+
+                <label class="form-label">Title</label>
+                <input name="Title" value="@item.Title"
+                       class="form-control mb-2" required />
+
+                <label class="form-label">Description</label>
+                <textarea name="Description"
+                          class="form-control mb-2"
+                          required>@item.Description</textarea>
+
+                <label class="form-label">Date and time</label>
+                <input name="Date" type="datetime-local"
+                       value="@item.Date.ToString("yyyy-MM-ddTHH:mm")"
+                       class="form-control mb-2" required />
+
+                <label class="form-label">Event type</label>
+                @Html.DropDownList(
+                         "EventTypeId",
+                         new SelectList(
+                         types, "EventTypeId", "Name", item.EventTypeId),
+                         new { @class = "form-select mb-2" })
+
+                <label class="form-label">Venue</label>
+                @Html.DropDownList(
+                         "VenueId",
+                         new SelectList(
+                         venues, "VenueId", "Name", item.VenueId),
+                         new { @class = "form-select mb-2" })
+
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+            </form>
+
+            <form asp-controller="Events" asp-action="Delete"
+                  method="post" class="mt-2"
+                  onsubmit="return confirm('Delete this event and its registrations?');">
+                <input type="hidden" name="id" value="@item.EventId" />
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+}
